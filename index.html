@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DataBase Learning — Interactive Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --bg-card: rgba(17, 25, 40, 0.78);
+      --border-glass: rgba(255, 255, 255, 0.1);
+      --primary: #6c0d6f;
+      --secondary: #5ce3e3;
+      --accent: #34d399;
+      --danger: #fb7185;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.14), transparent 35%),
+        radial-gradient(circle at 85% 80%, rgba(129, 140, 248, 0.14), transparent 35%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(16px);
+      background: rgba(9, 13, 22, 0.85);
+      border-bottom: 1px solid var(--border-glass);
+      padding: 1rem 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .logo {
+      font-size: 1.3rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    nav {
+      display: flex;
+      gap: 0.4rem;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 0.35rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-glass);
+    }
+
+    nav button {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 0.5rem 1.15rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    nav button:hover { color: var(--text-main); }
+
+    nav button.active {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #090d16;
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 7.5rem;
+    }
+
+    .section { display: none; animation: fadeUp 0.35s ease; }
+    .section.active { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero {
+      text-align: center;
+      padding: 3rem 1.5rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      border-radius: 24px;
+      margin-bottom: 2rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--primary);
+      margin-bottom: 1rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.9rem, 4.5vw, 3rem);
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 1rem;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto 1.75rem;
+      line-height: 1.6;
+    }
+
+    .btn-group { display: flex; justify-content: center; gap: 0.9rem; flex-wrap: wrap; }
+
+    .btn {
+      padding: 0.8rem 1.6rem;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      border: none;
+      transition: 0.2s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #090d16;
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      border: 1px solid var(--border-glass);
+    }
+
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      border-radius: 18px;
+      padding: 1.4rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .card:hover { transform: translateY(-3px); border-color: var(--primary); }
+    .card h3 { font-size: 1.1rem; margin: 0.6rem 0 0.4rem; }
+    .card p { color: var(--text-muted); font-size: 0.88rem; line-height: 1.5; }
+
+    .materi-layout {
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 768px) {
+      .materi-layout { grid-template-columns: 1fr; }
+    }
+
+    .materi-sidebar, .materi-content, .quiz-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      border-radius: 18px;
+      padding: 1.25rem;
+    }
+
+    .materi-sidebar { display: flex; flex-direction: column; gap: 0.45rem; }
+
+    .materi-tab {
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 0.8rem 1rem;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .materi-tab.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--primary);
+    }
+
+    .materi-content { padding: 2rem; line-height: 1.75; }
+    .materi-content h2 { color: var(--primary); margin-bottom: 1rem; }
+    .materi-content h4 { color: var(--secondary); margin: 1.1rem 0 0.4rem; }
+    .materi-content ul { padding-left: 1.2rem; color: var(--text-muted); }
+
+    pre {
+      background: #05080f;
+      border: 1px solid var(--border-glass);
+      border-radius: 12px;
+      padding: 1rem;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.86rem;
+      color: var(--accent);
+      margin: 1rem 0;
+    }
+
+    .quiz-box { max-width: 700px; margin: 0 auto; padding: 2rem; }
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding-bottom: 1rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border-glass);
+    }
+
+    .question-text { font-size: 1.2rem; font-weight: 700; margin-bottom: 1.25rem; }
+    .options-list { display: flex; flex-direction: column; gap: 0.7rem; }
+
+    .option-btn {
+      text-align: left;
+      padding: 0.95rem 1.2rem;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-glass);
+      color: var(--text-main);
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .option-btn.correct { background: rgba(52, 211, 153, 0.2); border-color: var(--accent); color: var(--accent); }
+    .option-btn.wrong { background: rgba(251, 113, 133, 0.2); border-color: var(--danger); color: var(--danger); }
+
+    .music-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      width: min(94%, 560px);
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 18px;
+      padding: 0.7rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    .music-left { display: flex; align-items: center; gap: 0.75rem; min-width: 170px; flex: 1; }
+
+    .music-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #090d16;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .music-title { font-size: 0.85rem; font-weight: 700; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
+    .music-sub { font-size: 0.72rem; color: var(--text-muted); display: block; }
+
+    .music-actions { display: flex; align-items: center; gap: 0.5rem; }
+    input[type="range"] { width: 85px; accent-color: var(--primary); cursor: pointer; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">⚡ Data Base.Learning</div>
+    <nav>
+      <button class="nav-btn active" onclick="switchPage('home', this)">Beranda</button>
+      <button class="nav-btn" onclick="switchPage('materi', this)">Materi</button>
+      <button class="nav-btn" onclick="switchPage('quiz', this)">Kuis</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="home" class="section active">
+      <div class="hero">
+        <span class="badge">✨ WELCOME GURU YANG  TERHORMAT</span>
+        <h1>Belajar Data Base</h1>
+        <p>Pelajari konsep database, jenis DBMS, SQL dasar, dan relasi tabel dengan pemutar musik bawaan.</p>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="goToMateri(0)">Mulai Belajar</button>
+          <button class="btn btn-outline" onclick="switchPage('quiz', document.querySelectorAll('.nav-btn')[2])">Mulai Kuis</button>
+        </div>
+      </div>
+
+      <div class="grid-cards">
+        <div class="card" onclick="goToMateri(0)">
+          <span class="badge">01</span>
+          <h3>Pengenalan Database</h3>
+          <p>Konsep dasar data, informasi, dan fungsi DBMS.</p>
+        </div>
+        <div class="card" onclick="goToMateri(1)">
+          <span class="badge">02</span>
+          <h3>Jenis Database</h3>
+          <p>Perbedaan SQL (Relational) dan NoSQL.</p>
+        </div>
+        <div class="card" onclick="goToMateri(2)">
+          <span class="badge">03</span>
+          <h3>SQL Dasar</h3>
+          <p>Perintah CREATE, INSERT, SELECT, UPDATE, DELETE.</p>
+        </div>
+        <div class="card" onclick="goToMateri(3)">
+          <span class="badge">04</span>
+          <h3>Tabel & Relasi</h3>
+          <p>Primary Key, Foreign Key, dan jenis relasi tabel.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="materi" class="section">
+      <div class="materi-layout">
+        <aside class="materi-sidebar">
+          <button class="materi-tab active" onclick="loadMateri(0, this)">1. Pengenalan</button>
+          <button class="materi-tab" onclick="loadMateri(1, this)">2. Jenis Database</button>
+          <button class="materi-tab" onclick="loadMateri(2, this)">3. SQL Dasar</button>
+          <button class="materi-tab" onclick="loadMateri(3, this)">4. Tabel & Relasi</button>
+        </aside>
+        <article class="materi-content" id="materi-display"></article>
+      </div>
+    </section>
+
+    <section id="quiz" class="section">
+      <div class="quiz-box" id="quiz-container"></div>
+    </section>
+  </main>
+
+  <!-- PEMUTAR MUSIK LANGSUNG DARI FILE LOKAL -->
+  <div class="music-bar">
+    <div class="music-left">
+      <button class="music-btn" id="playBtn" onclick="togglePlay()">▶</button>
+      <div>
+        <span class="music-title" id="trackName">yahh disakiti mulu</span>
+        <span class="music-sub" id="trackStatus">Klik ▶ untuk memutar</span>
+      </div>
+    </div>
+
+    <div class="music-actions">
+      <input type="range" id="volumeSlider" min="0" max="1" step="0.05" value="0.7" title="Volume">
+    </div>
+
+    <!-- Simpan file audio yang kamu lampirkan sebagai "lagu-pilihan.mp3" di folder yang sama -->
+    <audio id="audioPlayer" src="djyuk.mp3" loop></audio>
+  </div>
+
+  <script>
+    function switchPage(pageId, btnEl) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+    }
+
+    function goToMateri(idx) {
+      switchPage('materi', document.querySelectorAll('.nav-btn')[1]);
+      loadMateri(idx, document.querySelectorAll('.materi-tab')[idx]);
+    }
+
+    const materiList = [
+      {
+        title: "1. Pengenalan Database",
+        body: `
+          <p><strong>Database</strong> adalah kumpulan data terstruktur yang disimpan secara elektronik agar mudah diakses, dikelola, dan diperbarui.</p>
+          <h4>Fungsi Utama</h4>
+          <ul>
+            <li>Mengurangi duplikasi/redundansi data.</li>
+            <li>Menjaga konsistensi dan keamanan data.</li>
+            <li>Mempercepat pencarian data.</li>
+          </ul>
+          <p><strong>DBMS</strong> (seperti MySQL, PostgreSQL, SQLite) adalah software untuk mengelola database tersebut.</p>
+        `
+      },
+      {
+        title: "2. Jenis-Jenis Database",
+        body: `
+          <h4>Relational Database (SQL)</h4>
+          <p>Data disimpan dalam tabel berbaris dan berkolom. Contoh: <strong>MySQL, PostgreSQL, SQL Server</strong>.</p>
+          <h4>NoSQL Database</h4>
+          <p>Cocok untuk data fleksibel/tidak terstruktur seperti dokumen JSON atau key-value. Contoh: <strong>MongoDB, Redis</strong>.</p>
+        `
+      },
+      {
+        title: "3. SQL Dasar",
+        body: `
+          <p>Contoh perintah dasar SQL untuk mengelola data:</p>
+          <pre>CREATE TABLE mahasiswa (
+  id INT PRIMARY KEY,
+  nama VARCHAR(100),
+  prodi VARCHAR(50)
+);
+
+INSERT INTO mahasiswa VALUES (1, 'Raka', 'Informatika');
+SELECT * FROM mahasiswa;
+UPDATE mahasiswa SET prodi = 'Sistem Informasi' WHERE id = 1;
+DELETE FROM mahasiswa WHERE id = 1;</pre>
+        `
+      },
+      {
+        title: "4. Tabel & Relasi",
+        body: `
+          <ul>
+            <li><strong>Primary Key:</strong> Identitas unik setiap baris data.</li>
+            <li><strong>Foreign Key:</strong> Penghubung ke Primary Key di tabel lain.</li>
+          </ul>
+          <h4>Jenis Relasi</h4>
+          <ul>
+            <li><strong>One-to-One (1:1):</strong> Satu data berpasangan dengan satu data.</li>
+            <li><strong>One-to-Many (1:N):</strong> Satu data terhubung ke banyak data (contoh: 1 kelas banyak siswa).</li>
+            <li><strong>Many-to-Many (M:N):</strong> Banyak data terhubung ke banyak data melalui tabel bantu.</li>
+          </ul>
+        `
+      }
+    ];
+
+    function loadMateri(index, tabEl) {
+      document.querySelectorAll('.materi-tab').forEach(t => t.classList.remove('active'));
+      if (tabEl) tabEl.classList.add('active');
+      const m = materiList[index];
+      document.getElementById('materi-display').innerHTML = `<h2>${m.title}</h2>${m.body}`;
+    }
+    loadMateri(0, document.querySelector('.materi-tab'));
+
+    const questions = [
+      { q: "Perangkat lunak untuk mengelola database disebut...", opts: ["HTML", "DBMS", "Browser", "Compiler"], ans: 1 },
+      { q: "Kunci unik untuk membedakan tiap baris data disebut...", opts: ["Foreign Key", "Primary Key", "Index", "View"], ans: 1 },
+      { q: "Perintah SQL untuk menampilkan data adalah...", opts: ["SHOW", "GET", "SELECT", "READ"], ans: 2 },
+      { q: "MongoDB termasuk jenis database...", opts: ["Relational", "NoSQL", "Spreadsheet", "Hardware"], ans: 1 }
+    ];
+
+    let qIdx = 0, score = 0, locked = false;
+
+    function renderQuiz() {
+      const box = document.getElementById('quiz-container');
+      if (qIdx >= questions.length) {
+        box.innerHTML = `
+          <div style="text-align:center; padding:1rem 0;">
+            <h2>Skor Kamu: ${score * 25} / 100</h2>
+            <p style="color:var(--text-muted); margin:0.75rem 0 1.25rem;">Benar ${score} dari ${questions.length} soal.</p>
+            <button class="btn btn-primary" onclick="resetQuiz()">Main Lagi</button>
+          </div>
+        `;
+        return;
+      }
+
+      const item = questions[qIdx];
+      locked = false;
+      box.innerHTML = `
+        <div class="quiz-header">
+          <span>Soal ${qIdx + 1}/${questions.length}</span>
+          <span>Skor: ${score * 25}</span>
+        </div>
+        <div class="question-text">${item.q}</div>
+        <div class="options-list">
+          ${item.opts.map((o, i) => `<button class="option-btn" onclick="pickAns(${i}, this)">${o}</button>`).join('')}
+        </div>
+        <div style="margin-top:1.25rem; text-align:right;">
+          <button class="btn btn-primary" id="nextQ" style="display:none;" onclick="nextQ()">Berikutnya →</button>
+        </div>
+      `;
+    }
+
+    function pickAns(i, el) {
+      if (locked) return;
+      locked = true;
+      const right = questions[qIdx].ans;
+      const btns = document.querySelectorAll('.option-btn');
+      if (i === right) {
+        el.classList.add('correct');
+        score++;
+      } else {
+        el.classList.add('wrong');
+        btns[right].classList.add('correct');
+      }
+      btns.forEach(b => b.disabled = true);
+      document.getElementById('nextQ').style.display = 'inline-block';
+    }
+
+    function nextQ() { qIdx++; renderQuiz(); }
+    function resetQuiz() { qIdx = 0; score = 0; renderQuiz(); }
+    renderQuiz();
+
+    const audio = document.getElementById('audioPlayer');
+    const playBtn = document.getElementById('playBtn');
+    const trackStatus = document.getElementById('trackStatus');
+    const volumeSlider = document.getElementById('volumeSlider');
+
+    audio.volume = volumeSlider.value;
+    volumeSlider.addEventListener('input', () => {
+      audio.volume = volumeSlider.value;
+    });
+
+    audio.addEventListener('error', () => {
+      trackStatus.textContent = 'Letakkan file lagu-pilihan.mp3 di folder yang sama';
+    });
+
+    function togglePlay() {
+      if (audio.paused) {
+        audio.play().then(() => {
+          playBtn.textContent = '⏸';
+          trackStatus.textContent = 'Sedang diputar (Loop)';
+        }).catch(() => {
+          trackStatus.textContent = 'Cek kembali nama file lagu-pilihan.mp3';
+        });
+      } else {
+        audio.pause();
+        playBtn.textContent = '▶';
+        trackStatus.textContent = 'Dijeda';
+      }
+    }
+  </script>
+</body>
+</html>
